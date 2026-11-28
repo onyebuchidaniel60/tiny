@@ -594,3 +594,40 @@ button { cursor: pointer; }
   .bubble { max-width: 92%; }
   .guardian-header { padding-top: max(14px, env(safe-area-inset-top)); }
 }
+
+/* Home dashboard composition: register-first, three-zone desktop, single-column mobile. */
+.home-top { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+.home-section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.home-section-head h2 { font-size: 1.25rem; }
+.register-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.register-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: var(--shadow-tight); min-width: 0; }
+.register-card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.register-card-name { font-family: var(--serif); font-size: 1.35rem; line-height: 1.15; }
+.register-card small { color: var(--ink-soft); font-size: .8rem; }
+.register-card-actions { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.home-attention { align-self: stretch; }
+.home-bottom { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; margin-top: 18px; }
+.home-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.tool-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 650; font-size: .86rem; text-decoration: none; }
+.tool-chip:hover { border-color: var(--ink-soft); }
+.home-tools-note { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: .8rem; max-width: 520px; }
+
+@media (max-width: 1120px) {
+  .home-top { grid-template-columns: minmax(0, 1fr); }
+  .home-bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .home-bottom > .soft-card { grid-column: 1 / -1; }
+}
+@media (max-width: 820px) {
+  .home-bottom { grid-template-columns: minmax(0, 1fr); }
+  .home-tools-note { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  .register-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .register-card { padding: 14px; }
+  .home-tools { gap: 8px; }
+  .tool-chip { min-height: 44px; padding: 0 12px; }
+}
+.home-registers { display: flex; flex-direction: column; }
+.home-registers .register-grid { flex: 1; grid-auto-rows: 1fr; align-content: stretch; }
+.home-bottom { align-items: stretch; }
+.home-bottom > .card { height: 100%; }

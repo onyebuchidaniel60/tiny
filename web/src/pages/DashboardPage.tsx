@@ -51,68 +51,64 @@ export function DashboardPage() {
         <Link to="/intelligence" className="summary-link"><Icon name="spark" size={16} /> {attention.length ? `${attention.length} ${t('profile_needs_attention').toLowerCase()}` : t('no_open_followups')} <Icon name="arrow" size={14} /></Link>
       </div>
 
-      <div className="two-column wide-left">
-        <Card className="attention-card">
+      <div className="home-top">
+        <section className="home-registers" aria-labelledby="home-registers-title">
+          <div className="home-section-head">
+            <h2 id="home-registers-title">{t('home_classes')}</h2>
+            <Link to="/classes" className="text-link">{t('view_all')}</Link>
+          </div>
+          <div className="register-grid">
+            {state.classes.map((classroom) => {
+              const pupils = state.pupils.filter((pupil) => pupil.classId === classroom.id && pupil.enrollmentStatus === 'active');
+              const session = todaySessions.find((item) => item.classId === classroom.id);
+              const submitted = session?.status === 'submitted';
+              return (
+                <article key={classroom.id} className="register-card">
+                  <div className="register-card-top">
+                    <span className="class-avatar">{classroom.gradeLevel}{classroom.sectionLabel.slice(0, 1)}</span>
+                    <Pill tone={submitted ? 'forest' : 'butter'}>{submitted ? t('home_submitted') : t('home_not_started')}</Pill>
+                  </div>
+                  <strong className="register-card-name">{classroom.gradeLevel} {classroom.sectionLabel}</strong>
+                  <small>{tn('classes_pupil_count', pupils.length)} · {pupils.length ? t('home_register_ready') : t('home_add_pupils')}</small>
+                  <div className="register-card-actions">
+                    <Link to={`/attendance/${classroom.id}`}><Button variant={submitted ? 'secondary' : 'primary'}><Icon name="attendance" size={16} /> {t('home_start_attendance')}</Button></Link>
+                    <Link to={`/classes/${classroom.id}/intelligence`} className="text-link">{t('class_intelligence')}</Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <Card className="attention-card home-attention">
           <div className="card-heading"><div><div className="eyebrow">{t('today')}</div><h3>{t('pupils_attention')}</h3></div><Link to="/pupils" className="text-link">{t('view_all')}</Link></div>
           {attention.length === 0 ? (
             <div className="calm-state"><Icon name="check" size={22} /><p>{t('no_open_followups')}</p></div>
-          ) : attention.slice(0, 5).map((profile) => {
+          ) : attention.slice(0, 4).map((profile) => {
             const classroom = state.classes.find((item) => item.id === profile.classId);
             return (
               <Link key={profile.pupilId} to={`/pupils/${profile.pupilId}`} className="attention-row">
                 <span className="avatar">{profile.pupilName.slice(0, 1)}</span>
-                <span className="list-main"><strong>{profile.pupilName}</strong><small>{classroom?.gradeLevel} {classroom?.sectionLabel} · {t('attendance_rate')} {profile.attendance.rate}% · {profile.assessments.count} {t('assessment_title').toLowerCase()}</small></span>
+                <span className="list-main"><strong>{profile.pupilName}</strong><small>{classroom?.gradeLevel} {classroom?.sectionLabel} · {t('attendance_rate')} {profile.attendance.rate}%</small></span>
                 <Pill tone="tomato">{t(`status_${profile.status}` as never)}</Pill>
-                <Icon name="arrow" size={15} />
               </Link>
             );
           })}
-          <div className="button-row attention-actions"><Link to="/followups"><Button variant="secondary"><Icon name="check" size={16} /> {openFollowUps.length} {t('open_followups').toLowerCase()}</Button></Link><Link to="/intelligence"><Button variant="ghost">{t('class_intelligence')}</Button></Link></div>
+          <div className="button-row attention-actions"><Link to="/followups"><Button variant="secondary"><Icon name="check" size={16} /> {openFollowUps.length} {t('open_followups').toLowerCase()}</Button></Link></div>
         </Card>
-
-        <div className="page-stack">
-          <Card>
-            <div className="card-heading"><div><div className="eyebrow">{t('suggested_followups')}</div><h3>{t('next_actions')}</h3></div><Pill tone="butter">{suggestions.length + openFollowUps.length}</Pill></div>
-            {(suggestions.length > 0 ? suggestions.slice(0, 3) : openFollowUps.slice(0, 3)).map((item) => (
-              <Link key={'key' in item ? item.key : item.id} to={'key' in item ? `/pupils/${item.pupilId}` : `/followups`} className="mini-followup">
-                <span className="status-dot status-warn" />
-                <span className="list-main"><strong>{'key' in item ? t(item.titleKey as never) : item.title}</strong><small>{state.pupils.find((pupil) => pupil.id === item.pupilId)?.displayName ?? t('class_label')}</small></span>
-                <Icon name="arrow" size={14} />
-              </Link>
-            ))}
-            {suggestions.length === 0 && openFollowUps.length === 0 && <p className="muted">{t('no_open_followups')}</p>}
-            <Link to="/followups" className="text-link">{t('open_followups')}</Link>
-          </Card>
-          <Card className="soft-card">
-            <div className="eyebrow">{t('class_intelligence')}</div>
-            {classInsights.map(({ classroom, intelligence }) => intelligence && (
-              <Link key={classroom.id} to={`/classes/${classroom.id}/intelligence`} className="class-row compact-row">
-                <span className="class-avatar">{classroom.gradeLevel}{classroom.sectionLabel.slice(0, 1)}</span>
-                <span className="class-row-main"><strong>{classroom.gradeLevel} {classroom.sectionLabel}</strong><small>{intelligence.attendanceRate}% {t('attendance_rate').toLowerCase()} · {tn('common_gap_count', intelligence.commonGaps.length)}</small></span>
-                <Icon name="arrow" size={15} />
-              </Link>
-            ))}
-          </Card>
-        </div>
       </div>
 
-      <div className="two-column">
+      <div className="home-bottom">
         <Card>
-          <div className="card-heading"><div><div className="eyebrow">{t('today')}</div><h3>{t('home_classes')}</h3></div><Link to="/classes" className="text-link">{t('view_all')}</Link></div>
-          <div className="class-list compact">
-            {state.classes.map((classroom) => {
-              const pupils = state.pupils.filter((pupil) => pupil.classId === classroom.id && pupil.enrollmentStatus === 'active');
-              const session = todaySessions.find((item) => item.classId === classroom.id);
-              return (
-                <Link key={classroom.id} to={`/attendance/${classroom.id}`} className="class-row">
-                  <span className="class-avatar">{classroom.gradeLevel}{classroom.sectionLabel.slice(0, 1)}</span>
-                  <span className="class-row-main"><strong>{classroom.gradeLevel} {classroom.sectionLabel}</strong><small>{tn('classes_pupil_count', pupils.length)} · {pupils.length ? t('home_register_ready') : t('home_add_pupils')}</small></span>
-                  <Pill tone={session?.status === 'submitted' ? 'forest' : 'butter'}>{session?.status === 'submitted' ? t('home_submitted') : t('home_not_started')}</Pill>
-                  <Icon name="arrow" size={16} />
-                </Link>
-              );
-            })}
-          </div>
+          <div className="card-heading"><div><div className="eyebrow">{t('suggested_followups')}</div><h3>{t('next_actions')}</h3></div><Pill tone="butter">{suggestions.length + openFollowUps.length}</Pill></div>
+          {(suggestions.length > 0 ? suggestions.slice(0, 3) : openFollowUps.slice(0, 3)).map((item) => (
+            <Link key={'key' in item ? item.key : item.id} to={'key' in item ? `/pupils/${item.pupilId}` : `/followups`} className="mini-followup">
+              <span className="status-dot status-warn" />
+              <span className="list-main"><strong>{'key' in item ? t(item.titleKey as never) : item.title}</strong><small>{state.pupils.find((pupil) => pupil.id === item.pupilId)?.displayName ?? t('class_label')}</small></span>
+              <Icon name="arrow" size={14} />
+            </Link>
+          ))}
+          {suggestions.length === 0 && openFollowUps.length === 0 && <p className="muted">{t('no_open_followups')}</p>}
         </Card>
 
         <Card>
@@ -134,19 +130,26 @@ export function DashboardPage() {
           )}
           <div className="mock-note"><Icon name="message" size={15} /> {t('home_message_simulated')}</div>
         </Card>
+
+        <Card className="soft-card">
+          <div className="card-heading"><div><div className="eyebrow">{t('class_intelligence')}</div><h3>{t('class_intelligence')}</h3></div></div>
+          {classInsights.map(({ classroom, intelligence }) => intelligence && (
+            <Link key={classroom.id} to={`/classes/${classroom.id}/intelligence`} className="class-row compact-row">
+              <span className="class-avatar">{classroom.gradeLevel}{classroom.sectionLabel.slice(0, 1)}</span>
+              <span className="class-row-main"><strong>{classroom.gradeLevel} {classroom.sectionLabel}</strong><small>{intelligence.attendanceRate}% {t('attendance_rate').toLowerCase()} · {tn('common_gap_count', intelligence.commonGaps.length)}</small></span>
+              <Icon name="arrow" size={15} />
+            </Link>
+          ))}
+        </Card>
       </div>
 
-      <div className="quick-grid">
-        <Link to="/pupils" className="quick-card"><span className="quick-icon"><Icon name="people" /></span><strong>{t('pupil_directory')}</strong><span>{t('nav_insights')}</span></Link>
-        <Link to="/followups" className="quick-card"><span className="quick-icon"><Icon name="check" /></span><strong>{t('followups')}</strong><span>{t('open_followups')}</span></Link>
-        <Link to="/lessons" className="quick-card"><span className="quick-icon"><Icon name="book" /></span><strong>{t('home_lesson_plans')}</strong><span>{t('lessons_subtitle')}</span></Link>
-        <Link to="/ai" className="quick-card"><span className="quick-icon"><Icon name="spark" /></span><strong>{t('ai_title')}</strong><span>{t('ai_subtitle')}</span></Link>
-      </div>
-
-      <Card className="soft-card home-note">
-        <Icon name="shield" size={18} />
-        <p>{t('home_absence_note')}</p>
-      </Card>
+      <nav className="home-tools" aria-label={t('nav_insights')}>
+        <Link to="/pupils" className="tool-chip"><Icon name="people" size={16} /> {t('pupil_directory')}</Link>
+        <Link to="/followups" className="tool-chip"><Icon name="check" size={16} /> {t('followups')}</Link>
+        <Link to="/lessons" className="tool-chip"><Icon name="book" size={16} /> {t('home_lesson_plans')}</Link>
+        <Link to="/ai" className="tool-chip"><Icon name="spark" size={16} /> {t('ai_title')}</Link>
+        <span className="home-tools-note"><Icon name="shield" size={15} /> {t('home_absence_note')}</span>
+      </nav>
 
       <TourDialog open={tour.open} title={tour.title} intro={tour.intro} steps={tour.steps} onClose={tour.close} onFinish={tour.finish} />
     </div>
