@@ -96,3 +96,9 @@ The landing page must distinguish planned MVP functionality from implemented/pre
 ## 7. Generated-reference authorization
 
 Default: **not authorized**. The operator supplied REF-001 and REF-002 and instructed that they be used; no generated replacement reference is authorized. If generation is later approved, record the exact authorization, prompt, generated file path and date here, and treat it as generatedâ€”not operator-supplied.
+
+## 8. Parently reference (28 November 2026) — NOT INSPECTED
+
+- Requested URL: https://dribbble.com/shots/22032605-Parently-Kids-Tracking-App-Behance-Case-Study
+- Fetch tool: blocked by AWS WAF challenge. Browser tab loaded the page, but screenshot and browser tools were withdrawn from the catalog mid-session. No Parently image is held in this repository and no Parently visual comparison has been made.
+- Only the web home dashboard was redesigned in this pass (register-first layout, see artifacts/redesign/before-*/after-*). Android Compose screens were not changed. The Parently reference is therefore NOT claimed as implemented.
