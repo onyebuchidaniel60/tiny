@@ -1,6 +1,6 @@
 # Tiny — Visual Evidence Index
 
-**Status:** 28 November 2026. Screenshots are captured from the working applications with synthetic data. No mockup is presented as a screenshot.
+**Status:** 29 November 2026. Screenshots are captured from the working applications with synthetic data. No mockup is presented as a screenshot.
 
 ## 1. Web application
 
@@ -39,6 +39,13 @@ Responsive and intelligence evidence in `artifacts/web/`:
 
 `web/e2e/visual.spec.ts` regenerates these; `web/e2e/tiny.spec.ts` runs a desktop axe sweep over the five new surfaces.
 
+## 1a. Redesign evidence — 29 November 2026
+
+- `artifacts/redesign/before-desktop-*.png` (12) and `before-mobile-*.png` — the previous warm-paper/serif interface at 1440 × 1000 and 390 × 844.
+- `artifacts/redesign/after-desktop-*.png` (12) and `after-mobile-*.png` (12) — the Parently-inspired interface for home, classes, class detail, pupils, pupil profile, attendance, intelligence, progress, messages, lessons, settings and follow-ups.
+- `artifacts/reference/parently-dribbble-01.png` … `-06.png` — the inspected Dribbble reference, stored for traceability. These are reference images, not Tiny screenshots.
+- Capture method: Playwright against the production build (`vite preview`, port 4173), demo workspace, tours dismissed, full-page. The mobile capture pins the fixed tab bar to the document end so it does not paint over mid-page content; the running app is unchanged.
+
 ## 2. Android application
 
 Directory: `artifacts/emulator/`
@@ -65,6 +72,8 @@ Curated in `artifacts/emulator/`:
 - `tiny-ai-cloud.png` (older authenticated cloud-AI evidence retained separately)
 
 The separate authenticated smoke run [46094080588](https://github.com/onyebuchidaniel60/tiny/actions/runs/46094080588) still proves test-phone sign-in against the non-production Firestore bootstrap, but that remote workspace is the older one-class synthetic workspace. The canonical screenshots therefore come from the local-demo build, which is the intended canonical demo path.
+
+**Redesign caveat (29 November 2026):** the curated `artifacts/emulator/` images above were captured before the Parently-inspired Compose redesign, so they show the previous warm-paper/serif theme. The new Android palette, type, sticker cards, pill buttons and horizontal class rail compile, pass JVM tests and pass Compose instrumentation in android-ci [46303092069](https://github.com/onyebuchidaniel60/tiny/actions/runs/46303092069), but refreshed emulator screenshots require the manual smoke job; no new Android screenshots are claimed in this pass.
 
 **Physical-device screenshots are not claimed.** The operator’s Samsung Galaxy Note 10+ (Android 12) requires a manual installation from the public APK; no device was connected to this session. On-device Gemini Nano is not supported on that device.
 

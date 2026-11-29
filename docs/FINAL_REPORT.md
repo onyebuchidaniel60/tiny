@@ -1,6 +1,6 @@
 # Tiny — Final Implementation Report
 
-**Date:** 28 November 2026  
+**Date:** 29 November 2026  
 **Repository:** <https://github.com/onyebuchidaniel60/tiny>  
 **Hosted teacher preview:** <https://tiny-b9f29.web.app>  
 **Submission status:** implementation complete for the tested scope; public YouTube upload, Devpost entry and eligibility confirmation remain operator actions. The Devpost deadline is **30 November 2026, 22:00 UTC**.
@@ -104,17 +104,36 @@ See `docs/AI_HYBRID_VERIFICATION.md`.
 | Mobile card headings squeezed action labels | Wrapping card headings; 2×2 then 1-column metrics | Mobile screenshots |
 | Android bottom-nav coordinates in smoke script assumed four tabs | Updated to five-tab centers and new routes | Script review; next smoke run |
 | CI APK signing identity changed on every runner | Optional stable debug keystore + `apksigner`/`zipalign` verification | Workflow verification step |
+| Profile metric notes were direct `<dl>` children | Moved notes inside their `<dd>` values | Playwright axe: 0 serious/critical |
+| Mobile roster buttons overflowed their card | Reset inherited margin/padding inside roster tiles | Mobile screenshots; Playwright |
+| Class detail stretched cards left dead space | Shortened the register list and removed forced height | Desktop screenshot review |
+| New “Add class” tile duplicated the “New class” accessible name | Tile renamed to “Add class”; header keeps “New class” | Playwright journey 41/41 |
+| Fixed mobile tab bar painted over full-page captures | Capture-only CSS pins it to the document end | `artifacts/redesign/after-mobile-*` |
 
-## 6. Light-first redesign
+## 6. Visual redesign — 29 November 2026
+
+The supplied Parently Dribbble reference was inspected in the browser and captured at six scroll positions (`artifacts/reference/parently-dribbble-01.png` … `-06.png`). Its traits were adopted as a visual direction, not copied as content: sage field, lime accent, near-black ink, heavy sans display type, rounded cards with dark outlines and hard offset shadows, pill buttons, dense rows and a bottom tab bar.
+
+### What changed structurally
+
+- **Home:** register-first greeting and primary **Start attendance**, a four-stat strip, classes as two-up cards with inline register actions, an attention card, then a three-column band (next actions, family messages, class intelligence). The previous long single-column stack is gone.
+- **Class detail:** sage hero with identity, three stat tiles and stacked primary actions; roster and registers in a two-column body; lessons as a horizontal rail.
+- **Pupils:** status filter chips with counts and a three-column card grid with attendance/assessment meters, replacing full-width rows.
+- **Pupil profile:** identity hero with four metrics, then segmented **Strengths / Recent evidence / AI diagnostics** tabs over two-column panels instead of ~20 stacked cards.
+- **Attendance:** sticky tally bar, two-column roster tiles with three large status buttons per pupil, side history and the local-truth note.
+- **Classes:** outlined cards on a three-column grid plus a real **Add class** tile.
+- **Intelligence:** three metric cards, then AI diagnostics + recent evidence beside class intelligence + needs attention.
+- **Android:** sage/lime palette, `ExtraBold` sans display type, larger radii, `PaperCard` with a 3 dp offset outline instead of a blurred shadow, pill primary buttons, and a horizontal `LazyRow` class rail on Home.
+
+The palette, type and card language are implemented as tokens (`web/src/styles.css`, `ui/theme/Color.kt`, `Type.kt`, `Theme.kt`), so every screen inherits them. No new i18n keys were added; no backend, data, sync, offline, AI-source or consent logic changed. Status is still never communicated by colour alone.
 
 - Android defaults to `TinyTheme(darkTheme = false)`; the dark palette remains available but is not the system-following default.
-- Web is light-first with warm paper, forest primary actions and coral attention states. Status is never communicated by colour alone.
-- New hierarchy: status hero → evidence metrics → source detail → strengths/needs/next actions → follow-ups → optional AI → parent draft.
 - Five teacher destinations on mobile: Home, Classes, Pupils, Messages, Intelligence. Follow-ups and class overview are one tap away.
-- AI cards are visually secondary to recorded evidence; every AI result shows source, duration, evidence summary and fallback state.
-- Screenshots: `artifacts/web/*-pupils.png`, `*-pupil-profile.png`, `*-class-intelligence.png`, `*-followups.png`, `*-intelligence.png` at desktop/tablet/mobile; 60 localized screenshots remain in `artifacts/web/i18n/`.
+- AI cards remain visually secondary to recorded evidence; every AI result shows source, duration, evidence summary and fallback state.
+- Before/after evidence: `artifacts/redesign/before-*.png` (12) and `after-*.png` (24) at 1440 × 1000 and 390 × 844; the regenerated responsive suite remains in `artifacts/web/`, and 60 localized screenshots remain in `artifacts/web/i18n/`.
+- Android runtime screenshots for the new theme were not captured locally (no JDK/Android SDK); CI build, JVM tests and Compose instrumentation pass.
 
-See `docs/DESIGN_NOTES.md`, `docs/DESIGN_SYSTEM.md`, `docs/SCREENSHOTS.md`.
+See `docs/DESIGN_NOTES.md` §8.2, `docs/DESIGN_SYSTEM.md`, `docs/SCREENSHOTS.md` and `REFERENCE_ASSETS.md` §8.
 
 ## 7. Android/Web Data Consistency and Synchronization
 
@@ -185,7 +204,7 @@ Firestore collections and Room tables share the same logical fields and stable p
 | Canonical dataset guard | passed (20 Android IDs shared with web) | both workflows |
 | Translation guard | **880 keys × 4 languages**, 0 hardcoded UI strings | both workflows |
 
-Latest verified CI runs: Android [46098221747](https://github.com/onyebuchidaniel60/tiny/actions/runs/46098221747) and web [46098221766](https://github.com/onyebuchidaniel60/tiny/actions/runs/46098221766). The skipped browser tests are the three opt-in live Firebase/AI checks, two non-desktop duplicate axe sweeps and two non-desktop demo captures.
+Latest verified CI runs for the redesign: Android [46303092069](https://github.com/onyebuchidaniel60/tiny/actions/runs/46303092069) (build, JVM tests, Functions, rules emulator, Compose instrumentation — all success) and web [46303092075](https://github.com/onyebuchidaniel60/tiny/actions/runs/46303092075) (Vitest, Playwright, axe, guards — success), both on commit `c28c028`. The skipped browser tests are the three opt-in live Firebase/AI checks, two non-desktop duplicate axe sweeps and two non-desktop demo captures. Earlier intelligence runs: Android [46098221747](https://github.com/onyebuchidaniel60/tiny/actions/runs/46098221747), web [46098221766](https://github.com/onyebuchidaniel60/tiny/actions/runs/46098221766).
 
 Latest evidence links are recorded in `docs/BUILD_LOG.md` and `AI_HANDOFF.md`.
 
@@ -227,6 +246,9 @@ Commits in this pass:
 - `1036f77`, `5ab1eae` — final report, canonical local-demo capture workflow and repo hygiene.
 - `a9f1a9b` — canonical Android home attention shortcuts and plural evidence labels.
 - `0fadf26` — final report, 133.6s demo video, canonical screenshots and release links.
+- `47dda6d` — Parently-inspired web visual system, register-first layouts and restructured class/pupil screens.
+- `c28c028` — Parently-inspired Android palette, bold sans display type, sticker cards and horizontal class rail.
+- `5196a64` — balanced class detail columns, add-class tile and refreshed redesign captures.
 
 ## 11. Remaining limitations
 
@@ -237,6 +259,7 @@ Commits in this pass:
 5. **Physical-device installation, TalkBack, low-end performance and native Hausa/Yoruba/Igbo review** remain operator/device gates.
 6. **App Check enforcement and Play Integrity** are configured but not enforced for release.
 7. **Public YouTube upload and Devpost submission** are not done.
+8. **Android runtime screenshots for the new theme** were not captured in this environment (no local JDK/Android SDK). The Compose redesign compiles and passes CI instrumentation; refreshed emulator images need the manual smoke job. The curated `artifacts/emulator/` images still show the previous theme.
 
 ## 12. Hackathon readiness
 

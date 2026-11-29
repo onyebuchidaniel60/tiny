@@ -22,7 +22,7 @@ The ISC permission notice is reproduced in the Lucide package (`LICENSE`, `NOTIC
 
 - `web/src/components/TinyMark.tsx` renders the Lucide sprout path as an inline SVG.
 - `web/public/tiny-mark.svg` is the favicon/PWA icon: cream field, forest circle, paper sprout.
-- The wordmark is set in the product serif; no image wordmark is used.
+- The wordmark is set in the heavy product sans; no image wordmark is used.
 
 ### Android
 
@@ -34,15 +34,15 @@ The ISC permission notice is reproduced in the Lucide package (`LICENSE`, `NOTIC
 
 | Variant | Field | Sprout | Used |
 |---|---|---|---|
-| Default | Forest `#1D5B47` | Paper `#F8F1E2` | App bar, sign-in, launcher |
-| Inverse | Paper `#F8F1E2` | Forest `#1D5B47` | Dark/contrast contexts if needed |
+| Default | Forest `#1F7A4F` | Sage paper `#EEF3E3` | App bar, sign-in, launcher |
+| Inverse | Sage paper `#EEF3E3` | Forest `#1F7A4F` | Dark/contrast contexts if needed |
 | Monochrome | Current text colour | — | Not currently shipped |
 
 The adaptive icon uses a safe-zone-scaled 108 dp vector. No text is baked into the launcher icon.
 
 ## 4. Typography
 
-The wordmark is typographic only. Display type uses the platform serif stack; body uses the platform sans stack. No remote font is downloaded, which protects offline and low-bandwidth use. The Android app uses the system serif/sans families through Compose `FontFamily.Serif` and `FontFamily.SansSerif`.
+The wordmark is typographic only. Display type uses the heavy platform sans stack; body uses the platform sans stack. No remote font is downloaded, which protects offline and low-bandwidth use. The Android app uses `FontFamily.SansSerif` with `ExtraBold` display weights; the earlier serif display face was retired in the 29 November 2026 redesign.
 
 ## 5. Asset ownership
 
