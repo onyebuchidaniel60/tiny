@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -268,13 +269,21 @@ fun HomeScreen(
                 }
             }
         } else {
-            items(classes, key = { it.id }) { classroom ->
-                ClassTodayCard(
-                    classroom = classroom,
-                    pupilCountFlow = viewModel.observeClassPupilCount(classroom.id),
-                    onOpenClass = onOpenClasses,
-                    onOpenAttendance = { onOpenAttendance(classroom.id) },
-                )
+            item {
+                LazyRow(
+                    contentPadding = PaddingValues(end = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(classes, key = { it.id }) { classroom ->
+                        ClassTodayCard(
+                            classroom = classroom,
+                            pupilCountFlow = viewModel.observeClassPupilCount(classroom.id),
+                            onOpenClass = onOpenClasses,
+                            onOpenAttendance = { onOpenAttendance(classroom.id) },
+                            modifier = Modifier.width(260.dp),
+                        )
+                    }
+                }
             }
         }
 
@@ -355,9 +364,10 @@ private fun ClassTodayCard(
     pupilCountFlow: kotlinx.coroutines.flow.Flow<Int>,
     onOpenClass: () -> Unit,
     onOpenAttendance: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val count by pupilCountFlow.collectAsStateWithLifecycle(initialValue = 0)
-    PaperCard(onClick = onOpenClass) {
+    PaperCard(onClick = onOpenClass, modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = Modifier.size(48.dp)) {
                 Text(

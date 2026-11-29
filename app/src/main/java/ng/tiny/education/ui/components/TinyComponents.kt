@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,7 +43,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -62,8 +62,10 @@ import ng.tiny.education.ui.theme.TinyCobalt
 import ng.tiny.education.ui.theme.TinyForest
 import ng.tiny.education.ui.theme.TinyInk
 import ng.tiny.education.ui.theme.TinyLine
+import ng.tiny.education.ui.theme.TinyOutline
 import ng.tiny.education.ui.theme.TinyPaper
 import ng.tiny.education.ui.theme.TinyTomato
+import ng.tiny.education.ui.theme.TinyWhite
 
 enum class TinyTab(val route: String) {
     HOME("home"),
@@ -235,22 +237,29 @@ fun PaperCard(
     content: @Composable () -> Unit,
 ) {
     val shape = MaterialTheme.shapes.large
-    val base = modifier
+    val base = Modifier
         .fillMaxWidth()
-        .shadow(2.dp, shape)
-        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f), shape)
-    if (onClick == null) {
-        Surface(color = MaterialTheme.colorScheme.surface, shape = shape, modifier = base) {
-            Column(Modifier.padding(18.dp)) { content() }
-        }
-    } else {
-        Surface(
-            onClick = onClick,
-            color = MaterialTheme.colorScheme.surface,
-            shape = shape,
-            modifier = base,
-        ) {
-            Column(Modifier.padding(18.dp)) { content() }
+        .border(1.5.dp, TinyOutline, shape)
+    Box(modifier = modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .offset(x = 3.dp, y = 3.dp)
+                .background(TinyOutline, shape),
+        )
+        if (onClick == null) {
+            Surface(color = MaterialTheme.colorScheme.surface, shape = shape, modifier = base) {
+                Column(Modifier.padding(18.dp)) { content() }
+            }
+        } else {
+            Surface(
+                onClick = onClick,
+                color = MaterialTheme.colorScheme.surface,
+                shape = shape,
+                modifier = base,
+            ) {
+                Column(Modifier.padding(18.dp)) { content() }
+            }
         }
     }
 }
@@ -297,11 +306,11 @@ fun TinyPrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.height(52.dp),
-        shape = RoundedCornerShape(14.dp),
+        modifier = modifier.height(52.dp).border(1.5.dp, TinyOutline, RoundedCornerShape(50)),
+        shape = RoundedCornerShape(50),
         colors = ButtonDefaults.buttonColors(
             containerColor = TinyForest,
-            contentColor = TinyPaper,
+            contentColor = TinyWhite,
             disabledContainerColor = TinyForest.copy(alpha = 0.35f),
         ),
     ) {
