@@ -72,6 +72,7 @@ export function IntelligencePage() {
       </div>
 
       <div className="two-column wide-left">
+        <div className="page-stack">
         <Card className="ai-evidence-card">
           <div className="card-heading"><div><div className="eyebrow">{t('analysis_diagnostics')}</div><h3>{t('run_diagnostic')}</h3></div><Pill tone="cobalt">{t('ai_optional')}</Pill></div>
           <p className="muted">{t('ai_privacy_note')}</p>
@@ -92,6 +93,17 @@ export function IntelligencePage() {
           )}
           {error && <div className={result?.fallback ? 'inline-info' : 'inline-error'} role="status">{error}</div>}
         </Card>
+          <Card>
+            <div className="card-heading"><div><div className="eyebrow">{t('analysis_diagnostics')}</div><h3>{t('recent_evidence')}</h3></div><Pill tone="muted">{state.aiAnalyses.length}</Pill></div>
+            {state.aiAnalyses.length === 0 ? <p className="muted">{t('no_analysis_yet')}</p> : state.aiAnalyses.slice(0, 8).map((analysis) => (
+              <div className="outbox-row" key={analysis.id}>
+                <span className={`status-dot ${analysis.fallback ? 'status-warn' : 'status-ok'}`} />
+                <div className="list-main"><strong>{analysis.task} · {analysis.source}</strong><small>{formatDate(analysis.createdAt)} · {analysis.durationMs} ms · {analysis.evidenceSummary}</small></div>
+                <Pill tone={analysis.fallback ? 'butter' : 'forest'}>{analysis.fallback ? t('analysis_fallback') : t('ai_optional')}</Pill>
+              </div>
+            ))}
+          </Card>
+        </div>
 
         <div className="page-stack">
           <Card>
@@ -111,16 +123,6 @@ export function IntelligencePage() {
         </div>
       </div>
 
-      <Card>
-        <div className="card-heading"><div><div className="eyebrow">{t('analysis_diagnostics')}</div><h3>{t('recent_evidence')}</h3></div><Pill tone="muted">{state.aiAnalyses.length}</Pill></div>
-        {state.aiAnalyses.length === 0 ? <p className="muted">{t('no_analysis_yet')}</p> : state.aiAnalyses.slice(0, 8).map((analysis) => (
-          <div className="outbox-row" key={analysis.id}>
-            <span className={`status-dot ${analysis.fallback ? 'status-warn' : 'status-ok'}`} />
-            <div className="list-main"><strong>{analysis.task} · {analysis.source}</strong><small>{formatDate(analysis.createdAt)} · {analysis.durationMs} ms · {analysis.evidenceSummary}</small></div>
-            <Pill tone={analysis.fallback ? 'butter' : 'forest'}>{analysis.fallback ? t('analysis_fallback') : t('ai_optional')}</Pill>
-          </div>
-        ))}
-      </Card>
     </div>
   );
 }

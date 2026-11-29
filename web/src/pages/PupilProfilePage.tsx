@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Button, Card, EmptyState, Field, PageHeader, Pill, SelectInput, TextArea, TextInput } from '../components/ui';
+import { Button, Card, EmptyState, Field, Pill, SelectInput, TextArea, TextInput } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { useStore } from '../data/store';
 import { subjectLabel, useI18n, type TranslationKey } from '../i18n';
 import {
-  buildAssessmentStats,
   buildPupilIntelligence,
   buildPupilEvidenceContext,
   deterministicParentDraft,
@@ -13,7 +12,7 @@ import {
   type PupilStatus,
 } from '../intelligence';
 import { generateEvidenceText } from '../ai/service';
-import type { AiAnalysis, Assessment } from '../types';
+import type { AiAnalysis } from '../types';
 
 const statusKeys: Record<PupilStatus, TranslationKey> = {
   insufficient: 'status_insufficient',
@@ -31,6 +30,8 @@ const statusTones: Record<PupilStatus, 'forest' | 'tomato' | 'cobalt' | 'butter'
   making_progress: 'butter',
 };
 
+type ProfileTab = 'overview' | 'evidence' | 'assistant';
+
 function formatScore(value: number | null): string {
   return value === null ? '—' : `${Math.round(value)}%`;
 }
@@ -42,6 +43,7 @@ export function PupilProfilePage() {
   const pupil = state.pupils.find((item) => item.id === pupilId);
   const profile = pupilId ? buildPupilIntelligence(state, pupilId) : null;
   const classroom = state.classes.find((item) => item.id === pupil?.classId);
+  const [tab, setTab] = useState<ProfileTab>('overview');
   const [showAssessment, setShowAssessment] = useState(false);
   const [assessment, setAssessment] = useState({
     objectiveLabel: '',
@@ -138,40 +140,73 @@ export function PupilProfilePage() {
     });
   }
 
-  return (
-    <div className="page-stack">
-      <PageHeader
-        eyebrow={`${classroom?.gradeLevel ?? t('class_label')} ${classroom?.sectionLabel ?? ''} · ${t('pupil_profile')}`}
-        title={pupil.displayName}
-        subtitle={`${pupil.localPupilCode || t('no_local_code')} · ${t('pupil_profile_subtitle')}`}
-        actions={<div className="button-row"><Link to="/pupils"><Button variant="secondary">{t('pupil_directory')}</Button></Link><Link to={`/progress/${pupil.id}`}><Button variant="ghost"><Icon name="check" size={16} /> {t('record_progress')}</Button></Link></div>}
-      />
+  const tabs: { id: ProfileTab; label: string }[] = [
+    { id: 'overview', label: t('profile_strengths') },
+    { id: 'evidence', label: t('recent_evidence') },
+    { id: 'assistant', label: t('analysis_diagnostics') },
+  ];
 
-      <section className="profile-hero">
-        <div className="profile-identity">
-          <span className="avatar avatar-xl">{pupil.displayName.slice(0, 1)}</span>
-          <div>
-            <div className="profile-kicker">{t('evidence_summary')}</div>
-            <h2>{t(statusKeys[profile.status])}</h2>
-            <p>{profile.statusReasons.map((reason) => t(reason as TranslationKey)).join(' ')}</p>
+  return (
+    <div className="page-stack pupil-profile">
+      <section className="profile-hero" aria-labelledby="profile-title">
+        <div className="profile-hero-top">
+          <div className="profile-identity">
+            <span className="avatar avatar-xl">{pupil.displayName.slice(0, 1)}</span>
+            <div>
+              <div className="eyebrow">{classroom?.gradeLevel ?? t('class_label')} {classroom?.sectionLabel ?? ''} · {pupil.localPupilCode || t('no_local_code')}</div>
+              <h1 id="profile-title">{pupil.displayName}</h1>
+              <p>{profile.statusReasons.map((reason) => t(reason as TranslationKey)).join(' ')}</p>
+            </div>
+          </div>
+          <div className="profile-hero-status">
+            <Pill tone={statusTones[profile.status]}>{t(statusKeys[profile.status])}</Pill>
+            <Pill tone="muted">{t(`confidence_${profile.confidence}` as TranslationKey)}</Pill>
+            <div className="button-row">
+              <Link to={`/progress/${pupil.id}`}><Button><Icon name="check" size={16} /> {t('record_progress')}</Button></Link>
+              <Link to="/pupils"><Button variant="secondary">{t('pupil_directory')}</Button></Link>
+            </div>
           </div>
         </div>
-        <div className="profile-status">
-          <Pill tone={statusTones[profile.status]}>{t(statusKeys[profile.status])}</Pill>
-          <Pill tone="muted">{t(`confidence_${profile.confidence}` as TranslationKey)}</Pill>
-          <small>{t('based_on_records', { count: profile.evidenceIds.length })}</small>
-        </div>
+        <dl className="profile-metrics">
+          <div><dt>{t('attendance_rate')}</dt><dd>{profile.attendance.rate}%<span className="metric-note">{tn('marked_count', profile.attendance.marked)}</span></dd></div>
+          <div><dt>{t('assessment_average')}</dt><dd>{formatScore(profile.assessments.average || null)}<span className="metric-note">{tn('assessment_count', profile.assessments.count)}</span></dd></div>
+          <div><dt>{t('observations')}</dt><dd>{profile.observations.count}<span className="metric-note">{profile.observations.approved} {t('approved').toLowerCase()}</span></dd></div>
+          <div><dt>{t('evidence_used')}</dt><dd>{profile.evidenceIds.length}<span className="metric-note">{t('based_on_records', { count: profile.evidenceIds.length })}</span></dd></div>
+        </dl>
       </section>
 
-      <div className="metric-card-row">
-        <div className="card mini-metric"><span className="status-dot status-ok" /><div><strong>{profile.attendance.rate}%</strong><small>{t('attendance_rate')} · {tn('marked_count', profile.attendance.marked)}</small></div></div>
-        <div className="card mini-metric"><span className="status-dot status-warn" /><div><strong>{formatScore(profile.assessments.average || null)}</strong><small>{t('assessment_average')} · {tn('assessment_count', profile.assessments.count)}</small></div></div>
-        <div className="card mini-metric"><span className="status-dot status-wait" /><div><strong>{profile.observations.count}</strong><small>{t('observations')} · {profile.observations.approved} {t('approved').toLowerCase()}</small></div></div>
+      <div className="segmented" role="tablist" aria-label={t('pupil_profile')}>
+        {tabs.map((item) => (
+          <button key={item.id} role="tab" type="button" id={`tab-${item.id}`} aria-selected={tab === item.id} aria-controls={`panel-${item.id}`} className={tab === item.id ? 'active' : ''} onClick={() => setTab(item.id)}>
+            {item.label}
+          </button>
+        ))}
       </div>
 
-      <div className="profile-grid">
-        <div className="page-stack">
+      {tab === 'overview' && (
+        <div className="profile-columns" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+          <Card className="profile-summary">
+            <div className="eyebrow">{t('profile_strengths')}</div>
+            <div className="chip-list">{profile.strengths.length ? profile.strengths.map((item) => <Pill key={item} tone="forest">{t(item as TranslationKey)}</Pill>) : <span className="muted">{t('insufficient_evidence')}</span>}</div>
+            <div className="eyebrow section-gap">{t('profile_needs_attention')}</div>
+            <div className="chip-list">{profile.needsAttention.length ? profile.needsAttention.map((item) => <Pill key={item} tone="tomato">{t(item as TranslationKey)}</Pill>) : <span className="muted">{t('no_attention_flags')}</span>}</div>
+            <div className="eyebrow section-gap">{t('next_actions')}</div>
+            <ul className="simple-list">{profile.nextActions.map((item) => <li key={item}>{t(item as TranslationKey)}</li>)}</ul>
+            <p className="fine-print">{t('override_note')}</p>
+          </Card>
+
           <Card>
+            <div className="card-heading"><div><div className="eyebrow">{t('followups')}</div><h3>{t('open_followups')}</h3></div><Pill tone="butter">{pupilFollowUps.length}</Pill></div>
+            {pupilFollowUps.length === 0 ? <p className="muted">{t('no_open_followups')}</p> : pupilFollowUps.map((item) => (
+              <div className="followup-row" key={item.id}>
+                <div><strong>{item.title}</strong><small>{item.detail}</small><small>{t('due_date')}: {formatDate(item.dueDate)}</small></div>
+                <Button variant="ghost" onClick={() => updateFollowUpStatus(item.id, 'done')}>{t('mark_done')}</Button>
+              </div>
+            ))}
+            <Button variant="secondary" onClick={createFollowUp}><Icon name="plus" size={15} /> {t('add_suggested_followup')}</Button>
+          </Card>
+
+          <Card className="attendance-snapshot">
             <div className="card-heading"><div><div className="eyebrow">{t('attendance_rate')}</div><h3>{t('attendance_title')}</h3></div><Pill tone={profile.attendance.rate < 75 ? 'tomato' : 'forest'}>{profile.attendance.rate}%</Pill></div>
             <div className="detail-list">
               <div><span>{t('present')}</span><strong>{profile.attendance.present}</strong></div>
@@ -181,16 +216,24 @@ export function PupilProfilePage() {
             </div>
             {profile.attendance.consecutiveAbsences >= 2 && <div className="inline-error">{t('suggest_attendance_detail')}</div>}
           </Card>
+        </div>
+      )}
 
+      {tab === 'evidence' && (
+        <div className="profile-columns" role="tabpanel" id="panel-evidence" aria-labelledby="tab-evidence">
           <Card>
             <div className="card-heading"><div><div className="eyebrow">{t('assessment_average')}</div><h3>{t('assessment_trend')}</h3></div><Button variant="secondary" onClick={() => setShowAssessment((value) => !value)}><Icon name="plus" size={15} /> {t('record_assessment')}</Button></div>
             <div className="assessment-trend">
-              {recentAssessments.length === 0 ? <p className="muted">{t('no_assessments')}</p> : recentAssessments.map((item) => (
-                <div className="assessment-row" key={item.id}>
-                  <span className="assessment-score">{Math.round((item.score / item.maxScore) * 100)}%</span>
-                  <span className="assessment-main"><strong>{item.objectiveLabel}</strong><small>{subjectLabel(t, item.subjectId)} · {formatDate(item.schoolDate)}</small></span>
-                </div>
-              ))}
+              {recentAssessments.length === 0 ? <p className="muted">{t('no_assessments')}</p> : recentAssessments.map((item) => {
+                const percent = Math.round((item.score / item.maxScore) * 100);
+                return (
+                  <div className="assessment-row" key={item.id}>
+                    <span className="assessment-score">{percent}%</span>
+                    <span className="assessment-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, percent)}%` }} /></span>
+                    <span className="assessment-main"><strong>{item.objectiveLabel}</strong><small>{subjectLabel(t, item.subjectId)} · {formatDate(item.schoolDate)}</small></span>
+                  </div>
+                );
+              })}
             </div>
             {showAssessment && (
               <form className="form-grid assessment-form" onSubmit={saveAssessment}>
@@ -219,29 +262,10 @@ export function PupilProfilePage() {
             )}
           </Card>
         </div>
+      )}
 
-        <div className="page-stack">
-          <Card>
-            <div className="eyebrow">{t('profile_strengths')}</div>
-            <div className="chip-list">{profile.strengths.length ? profile.strengths.map((item) => <Pill key={item} tone="forest">{t(item as TranslationKey)}</Pill>) : <span className="muted">{t('insufficient_evidence')}</span>}</div>
-            <div className="eyebrow section-gap">{t('profile_needs_attention')}</div>
-            <div className="chip-list">{profile.needsAttention.length ? profile.needsAttention.map((item) => <Pill key={item} tone="tomato">{t(item as TranslationKey)}</Pill>) : <span className="muted">{t('no_attention_flags')}</span>}</div>
-            <div className="eyebrow section-gap">{t('next_actions')}</div>
-            <ul className="simple-list">{profile.nextActions.map((item) => <li key={item}>{t(item as TranslationKey)}</li>)}</ul>
-            <p className="fine-print">{t('override_note')}</p>
-          </Card>
-
-          <Card>
-            <div className="card-heading"><div><div className="eyebrow">{t('followups')}</div><h3>{t('open_followups')}</h3></div><Pill tone="butter">{pupilFollowUps.length}</Pill></div>
-            {pupilFollowUps.length === 0 ? <p className="muted">{t('no_open_followups')}</p> : pupilFollowUps.map((item) => (
-              <div className="followup-row" key={item.id}>
-                <div><strong>{item.title}</strong><small>{item.detail}</small><small>{t('due_date')}: {formatDate(item.dueDate)}</small></div>
-                <Button variant="ghost" onClick={() => updateFollowUpStatus(item.id, 'done')}>{t('mark_done')}</Button>
-              </div>
-            ))}
-            <Button variant="secondary" onClick={createFollowUp}><Icon name="plus" size={15} /> {t('add_suggested_followup')}</Button>
-          </Card>
-
+      {tab === 'assistant' && (
+        <div className="profile-columns" role="tabpanel" id="panel-assistant" aria-labelledby="tab-assistant">
           <Card className="ai-evidence-card">
             <div className="card-heading"><div><div className="eyebrow">{t('analysis_diagnostics')}</div><h3>{t('generate_evidence_review')}</h3></div><Pill tone="cobalt">{t('ai_optional')}</Pill></div>
             <p className="muted">{t('ai_privacy_note')}</p>
@@ -274,7 +298,7 @@ export function PupilProfilePage() {
             {pupilAnalyses.length === 0 ? <p className="muted">{t('no_analysis_yet')}</p> : pupilAnalyses.map((analysis) => <div className="analysis-history" key={analysis.id}><strong>{analysis.source}</strong><small>{formatDate(analysis.createdAt)} · {analysis.evidenceIds.length} {t('evidence_used').toLowerCase()}</small></div>)}
           </Card>
         </div>
-      </div>
+      )}
     </div>
   );
 }
