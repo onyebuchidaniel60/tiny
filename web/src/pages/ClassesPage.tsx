@@ -82,6 +82,10 @@ export function ClassesPage() {
             </Card>
           );
         })}
+        <button type="button" className="class-add-tile" onClick={() => setOpen(true)}>
+          <span className="class-add-icon"><Icon name="plus" size={22} /></span>
+          <strong>{t('add_class')}</strong>
+        </button>
       </div>
       <Card className="soft-card">
         <div className="card-heading"><div><div className="eyebrow">{t('local_by_default')}</div><h3>{t('saved_on_device')}</h3></div></div>

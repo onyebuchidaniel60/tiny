@@ -107,7 +107,7 @@ export function ClassDetailPage() {
           <div className="card-heading"><div><div className="eyebrow">{t('history')}</div><h2>{t('registers')}</h2></div><Link to={`/attendance/${classroom.id}`} className="text-link">{t('open_register')}</Link></div>
           {sessions.length === 0 ? <p className="muted">{t('no_registers')}</p> : (
             <ul className="register-list">
-              {sessions.slice(0, 6).map((session) => {
+              {sessions.slice(0, 4).map((session) => {
                 const absent = session.entries.filter((entry) => entry.status === 'absent').length;
                 return (
                   <li className="register-row" key={session.id}>

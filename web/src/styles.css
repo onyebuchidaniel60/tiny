@@ -675,8 +675,6 @@ button { cursor: pointer; }
   .class-stats div { padding: 10px; }
   .lesson-rail { grid-template-columns: minmax(0, 1fr); }
 }
-.class-body { align-items: stretch; }
-.roster-card, .registers-card { height: 100%; }
 .register-card, .attention-card, .home-attention { border: 1.5px solid var(--outline); box-shadow: var(--sticker); }
 
 /* Pupil profile: identity hero, metrics, segmented tabs. */
@@ -777,3 +775,10 @@ button { cursor: pointer; }
 /* Classes list: outlined class cards on a three-column desktop grid. */
 .class-card { border: 1.5px solid var(--outline); box-shadow: var(--sticker); }
 @media (min-width: 1120px) { .card-grid:has(> .class-card) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.class-add-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; min-height: 200px; padding: 22px; text-align: left; border: 1.5px dashed var(--line); border-radius: var(--radius); background: transparent; color: var(--ink); }
+.class-add-tile:hover { border-color: var(--outline); background: var(--surface-2); }
+.class-add-tile strong { font-family: var(--serif); font-size: 1.2rem; font-weight: 800; }
+.class-add-tile small { color: var(--ink-soft); font-size: .82rem; }
+.class-add-icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--butter); border: 1.5px solid var(--outline); margin-bottom: 6px; }
+#panel-overview { align-items: stretch; }
+#panel-overview .profile-summary { align-self: stretch; }

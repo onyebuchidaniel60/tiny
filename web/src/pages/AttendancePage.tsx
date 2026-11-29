@@ -137,7 +137,7 @@ export function AttendancePage() {
             <div className="card-heading"><div><div className="eyebrow">{t('history')}</div><h2>{t('recent_registers')}</h2></div></div>
             {sessions.length === 0 ? <p className="muted">{t('no_registers')}</p> : (
               <ul className="register-list">
-                {sessions.map((session) => (
+                {sessions.slice(0, 4).map((session) => (
                   <li className="register-row" key={session.id}>
                     <span className="date-square">{formatDate(session.schoolDate, { day: '2-digit', month: 'short' })}</span>
                     <div className="list-main"><strong>{session.status === 'submitted' ? t('submitted_register') : t('saved_draft')}</strong><small>{tn('absent_count', session.entries.filter((entry) => entry.status === 'absent').length)} · {tn('entries_count', session.entries.length)}</small></div>
