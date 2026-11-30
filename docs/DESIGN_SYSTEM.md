@@ -1,6 +1,6 @@
 # Tiny — Design System
 
-**Status:** 29 November 2026. Applied to the web application and native Android app. The Parently-inspired redesign changed the palette, display type, card/button language and page grids; see �2��6 and docs/DESIGN_NOTES.md �8.2.
+**Status:** 29 November 2026. Applied to the web application and native Android app. The Parently-inspired redesign changed the palette, display type, card/button language and page grids; see §2–6 and docs/DESIGN_NOTES.md §8.2.
 
 ## 1. Principles
 

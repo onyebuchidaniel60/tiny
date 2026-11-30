@@ -302,7 +302,7 @@
 - Docs: `shared/demo/CANONICAL_DATASET.md`, `docs/CROSS_PLATFORM_SYNC.md`, `docs/FINAL_REPORT.md`, updated API/data model/testing/web/AI/design/screenshot/CI/troubleshooting docs.
 - Next: capture the refreshed Android emulator evidence, publish the refreshed judge APK, regenerate the reviewed demo and keep the preview available through judging.
 
-## Parently-inspired visual redesign �?" 29 November 2026
+## Parently-inspired visual redesign — 29 November 2026
 
 - Objective: replace the long vertical stacks and warm-paper/serif look with a clear, grouped, responsive visual system based on the supplied Parently Dribbble reference, without changing product scope, data or backend behaviour.
 - Reference: the Dribbble page loaded after the earlier WAF block cleared and was captured at six scroll positions (`artifacts/reference/parently-dribbble-01.png` … `-06.png`). Traits adopted: sage field, lime accent, near-black ink, heavy sans display type, outlined rounded cards with hard offset shadows, pill buttons, dense rows and a bottom tab bar. No Parently asset, copy or layout was copied.
@@ -310,8 +310,8 @@
 - Android: new `Color.kt` palette + `TinyOutline`; `Type.kt` ExtraBold sans display with negative tracking; larger `Theme.kt` radii; `PaperCard` offset-outline sticker (no blur) and pill outlined primary button in `TinyComponents.kt`; Home classes in a 260 dp `LazyRow`.
 - StageShow: `references/craft.md` and `references/review.md` re-read and used as the final audit. Fixes from the audit: removed stretched empty class cards, moved recent evidence into the intelligence left stack, added a real Add-class tile, corrected the class attendance-rate tile, moved profile metric notes inside `<dd>` (fixed the only axe violation), fixed a duplicate “New class” accessible name, and made full-page mobile captures pin the tab bar to the document end.
 - Preserved: no new i18n keys (880 × 4 unchanged), no backend/schema/sync/offline/AI-source/consent changes, every control wired, status never colour-only.
-- Tests: `tsc --noEmit` clean; **29/29 Vitest**; **41 passed / 7 skipped Playwright** across desktop/tablet/mobile; **0 serious/critical axe**; string and canonical-dataset guards pass. Android CI run [46303092069](https://github.com/onyebuchidaniel60/tiny/actions/runs/46303092069) succeeded (build, JVM, Functions, rules emulator, Compose instrumentation). Web CI run [46303092075](https://github.com/onyebuchidaniel60/tiny/actions/runs/46303092075) succeeded.
-- Commits: `47dda6d` (web), `c28c028` (Android), `5196a64` (layout refinements + captures).
+- Tests: `tsc --noEmit` clean; **29/29 Vitest**; **41 passed / 7 skipped Playwright** across desktop/tablet/mobile; **0 serious/critical axe**; string and canonical-dataset guards pass. Android CI run [46306472904](https://github.com/onyebuchidaniel60/tiny/actions/runs/46306472904) succeeded (build, JVM, Functions, rules emulator, Compose instrumentation). Web CI run [46306472887](https://github.com/onyebuchidaniel60/tiny/actions/runs/46306472887) succeeded, both on final code commit `58dc577`.
+- Commits: `47dda6d` (web), `c28c028` (Android), `5196a64` (layout refinements + captures), `76ad873` (design/reference docs), `58dc577` (capture fix + lime active mobile nav). Both workflows passed on `76ad873` and on final code commit `58dc577`.
 - Evidence: `artifacts/redesign/before-*.png` (12), `after-*.png` (24), `artifacts/reference/parently-dribbble-01..06.png`, regenerated `artifacts/web/*` and 60 localized captures.
 - Docs updated: `docs/DESIGN_NOTES.md` §8.2, `docs/DESIGN_SYSTEM.md`, `docs/SCREENSHOTS.md`, `docs/FINAL_REPORT.md`, `REFERENCE_ASSETS.md` §8, `AI_HANDOFF.md`.
 - Honest limits: Android runtime screenshots of the new theme were not captured locally (no JDK/Android SDK); the curated emulator images still show the previous theme. Physical-device, TalkBack and native-language review remain operator gates.

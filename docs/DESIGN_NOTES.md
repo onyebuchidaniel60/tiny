@@ -229,7 +229,7 @@ StageShow is an illustration skill, so no faux product screen was shipped. Its `
 ### Verification
 
 - `tsc --noEmit` clean; Vitest **29/29**; Playwright **41 passed, 7 skipped** across desktop/tablet/mobile; axe **0 serious/critical**; string and canonical-dataset guards pass.
-- Web CI [46303092075](https://github.com/onyebuchidaniel60/tiny/actions/runs/46303092075) success; Android CI [46303092069](https://github.com/onyebuchidaniel60/tiny/actions/runs/46303092069) success (build, JVM tests, Functions, rules emulator, Compose instrumentation).
+- Web CI [46306472887](https://github.com/onyebuchidaniel60/tiny/actions/runs/46306472887) success; Android CI [46306472904](https://github.com/onyebuchidaniel60/tiny/actions/runs/46306472904) success (build, JVM tests, Functions, rules emulator, Compose instrumentation), both on final code commit `58dc577`.
 - Screenshots: `artifacts/redesign/before-*.png` (12) and `artifacts/redesign/after-*.png` (24), plus the regenerated `artifacts/web/*` suite.
 
 ### Deviations and limitations

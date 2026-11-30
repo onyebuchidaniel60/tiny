@@ -204,7 +204,7 @@ Firestore collections and Room tables share the same logical fields and stable p
 | Canonical dataset guard | passed (20 Android IDs shared with web) | both workflows |
 | Translation guard | **880 keys × 4 languages**, 0 hardcoded UI strings | both workflows |
 
-Latest verified CI runs for the redesign: Android [46303092069](https://github.com/onyebuchidaniel60/tiny/actions/runs/46303092069) (build, JVM tests, Functions, rules emulator, Compose instrumentation — all success) and web [46303092075](https://github.com/onyebuchidaniel60/tiny/actions/runs/46303092075) (Vitest, Playwright, axe, guards — success), both on commit `c28c028`. The skipped browser tests are the three opt-in live Firebase/AI checks, two non-desktop duplicate axe sweeps and two non-desktop demo captures. Earlier intelligence runs: Android [46098221747](https://github.com/onyebuchidaniel60/tiny/actions/runs/46098221747), web [46098221766](https://github.com/onyebuchidaniel60/tiny/actions/runs/46098221766).
+Latest verified CI runs for the redesign: Android [46306472904](https://github.com/onyebuchidaniel60/tiny/actions/runs/46306472904) (build, JVM tests, Functions, rules emulator, Compose instrumentation — all success) and web [46306472887](https://github.com/onyebuchidaniel60/tiny/actions/runs/46306472887) (Vitest, Playwright, axe, guards — success), both on commit `58dc577`. The earlier redesign commit `c28c028` also passed both workflows ([46303092069](https://github.com/onyebuchidaniel60/tiny/actions/runs/46303092069), [46303092075](https://github.com/onyebuchidaniel60/tiny/actions/runs/46303092075)). The skipped browser tests are the three opt-in live Firebase/AI checks, two non-desktop duplicate axe sweeps and two non-desktop demo captures. Earlier intelligence runs: Android [46098221747](https://github.com/onyebuchidaniel60/tiny/actions/runs/46098221747), web [46098221766](https://github.com/onyebuchidaniel60/tiny/actions/runs/46098221766).
 
 Latest evidence links are recorded in `docs/BUILD_LOG.md` and `AI_HANDOFF.md`.
 
@@ -234,7 +234,7 @@ Key documents:
 - `docs/CI_ANDROID_BUILD.md` — build, signing and install reliability.
 - `AI_HANDOFF.md` and `docs/BUILD_LOG.md` — state and chronological evidence.
 - `README.md` — setup, capabilities and links.
-- `artifacts/demo/tiny-demo.mp4` — reviewed 133.6s demo with `captions.srt`, `narration-script.md` and `production-notes.md`; not yet uploaded to YouTube.
+- `artifacts/demo/tiny-demo.mp4` — reviewed 133.6s demo with `captions.srt`, `narration-script.md` and `production-notes.md`; not yet uploaded to YouTube. The recording predates the 29 November redesign, so it shows the previous visual theme; re-recording is an operator/device gate.
 
 Commits in this pass:
 
@@ -249,6 +249,8 @@ Commits in this pass:
 - `47dda6d` — Parently-inspired web visual system, register-first layouts and restructured class/pupil screens.
 - `c28c028` — Parently-inspired Android palette, bold sans display type, sticker cards and horizontal class rail.
 - `5196a64` — balanced class detail columns, add-class tile and refreshed redesign captures.
+- `76ad873` — redesign/reference documentation and final evidence.
+- `58dc577` — full-page mobile capture fix and lime active mobile navigation.
 
 ## 11. Remaining limitations
 
@@ -260,6 +262,7 @@ Commits in this pass:
 6. **App Check enforcement and Play Integrity** are configured but not enforced for release.
 7. **Public YouTube upload and Devpost submission** are not done.
 8. **Android runtime screenshots for the new theme** were not captured in this environment (no local JDK/Android SDK). The Compose redesign compiles and passes CI instrumentation; refreshed emulator images need the manual smoke job. The curated `artifacts/emulator/` images still show the previous theme.
+9. **The recorded demo predates the redesign.** `artifacts/demo/tiny-demo.mp4` shows the previous visual theme; re-recording, captions and the public YouTube upload remain operator gates.
 
 ## 12. Hackathon readiness
 
